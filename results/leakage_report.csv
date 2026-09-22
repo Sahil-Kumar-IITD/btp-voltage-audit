@@ -1,0 +1,16 @@
+split_name,scheme,seed,n_train,n_val,n_test,frac_test_discharge_formula_in_train,frac_test_either_side_formula_in_train,frac_test_prototype_in_train,n_groups,n_oversized_groups_forced_to_train,largest_group
+random_s42,random,42,1320,220,250,0.336,0.388,0.852,,,
+composition_s42,composition,42,1320,221,250,0.0,0.0,0.796,1559.0,0.0,37.0
+ood_mnnico_s42,ood_mnnico,42,1320,220,1125,0.0,0.0,0.8204444444444444,,,
+random_s43,random,43,1320,220,250,0.38,0.484,0.876,,,
+composition_s43,composition,43,1320,220,251,0.0,0.0,0.8605577689243028,1559.0,0.0,37.0
+ood_mnnico_s43,ood_mnnico,43,1320,220,1125,0.0,0.0,0.8115555555555556,,,
+random_s44,random,44,1320,220,250,0.348,0.444,0.868,,,
+composition_s44,composition,44,1320,221,250,0.0,0.0,0.768,1559.0,0.0,37.0
+ood_mnnico_s44,ood_mnnico,44,1320,220,1125,0.0,0.0,0.8248888888888889,,,
+random_s45,random,45,1320,220,250,0.34,0.42,0.884,,,
+composition_s45,composition,45,1320,222,250,0.0,0.0,0.776,1559.0,0.0,37.0
+ood_mnnico_s45,ood_mnnico,45,1320,220,1125,0.0,0.0,0.8275555555555556,,,
+random_s46,random,46,1320,220,250,0.364,0.444,0.864,,,
+composition_s46,composition,46,1320,221,251,0.0,0.0,0.8007968127490039,1559.0,0.0,37.0
+ood_mnnico_s46,ood_mnnico,46,1320,220,1125,0.0,0.0,0.8151111111111111,,,

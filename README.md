@@ -1,0 +1,123 @@
+# BTP — Leakage, OOD and Uncertainty Audit of Li-ion Cathode Voltage Prediction
+
+Sahil (2023ES10108), Energy Science & Engineering, IIT Delhi.
+Code for **Phase 0 → Phase 4**: data, frozen splits, baselines (M0, M1), first GNN (M2 CGCNN).
+
+---
+
+## 0. Setup (once)
+
+```bash
+conda create -n btp python=3.11 -y && conda activate btp
+pip install -r requirements.txt
+# GPU machine: install torch for your CUDA version from pytorch.org instead
+pip freeze > requirements.lock.txt
+
+cp .env.example .env          # paste your Materials Project API key into .env
+git init && git add -A && git commit -m "Phase 0 scaffold"
+```
+
+**First, prove the code runs on your machine** (fake data, no key, ~5 min):
+
+```bash
+./smoke_test.sh
+```
+
+Ends with `SMOKE TEST PASSED`. Then `rm -rf data_smoke`.
+
+On Colab: use `notebooks/colab_finish_phase4.ipynb` (reuses your downloaded data and the frozen splits).
+
+---
+
+## 1. Run order
+
+| Step | Command | Output | Check |
+|---|---|---|---|
+| 1.1 + 1.3 | `python src/fetch_data.py` | `data/raw/`, `data/structures/` | Prints MP database version → **write it in thesis** |
+| 1.2 + 1.4 | `python src/clean_data.py` | `data/li_electrodes.parquet`, `results/cleaning_log.csv` | Final N ≈ 3,000–4,500 |
+| 1.5 | `python src/eda.py` | `results/eda_summary.md`, 4 figures | **Checkpoint 1**: N, voltage spread, Mn/Ni/Co count |
+| 2 | `python src/make_splits.py` | `splits/*.json` (15, read-only), `results/leakage_report.csv` | **Checkpoint 2**: composition leakage = 0 |
+| 3.1 | `python src/baseline_mean.py` | `results/baselines.csv` | MAE ≈ "global mean" row of EDA |
+| 3.2 | `python src/baseline_composition.py` | `results/baselines.csv` | Random split MAE ≈ 0.35–0.50 V |
+| — | `python src/summarize.py` | `results/summary.md`, parity plots | **Checkpoint 3** |
+| 4.1 | `python src/build_graphs.py` | `data/graphs/*.pt` | 0 isolated atoms ideally |
+| 4.4 | `python src/train_cgcnn.py --overfit 50` | console | **Must print PASS** |
+| 4.2 | `python src/train_cgcnn.py --splits random_s42` | `results/gnn.csv` | ≈ 0.28–0.40 V |
+| 4.3 | `python src/train_cgcnn.py --splits random` | 5 seeds | **Checkpoint 4**: mean ± std |
+
+Or everything: `./run_phase1-4.sh` (do it step by step the first time — read each output).
+
+The `--splits` flag everywhere accepts `all`, a scheme (`random`, `composition`, `ood_mnnico`) or one split name (`random_s42`).
+
+---
+
+## 2. What each file does
+
+```
+configs/default.yaml        every size, path, hyperparameter. Change things HERE, not in code.
+configs/smoke.yaml          tiny sizes + isolated folders, for the smoke test only
+src/common.py               config, seeding, metrics, result logging (with git commit), split loading
+src/fetch_data.py           Phase 1.1/1.3  MP API -> raw JSON + structures   (runs once, refuses to overwrite)
+src/clean_data.py           Phase 1.2/1.4  raw -> clean table, logs each dropped row
+src/eda.py                  Phase 1.5      figures + summary
+src/make_splits.py          Phase 2        3 schemes x 5 seeds, frozen read-only, leakage audit
+src/baseline_mean.py        Phase 3.1      M0
+src/baseline_composition.py Phase 3.2      M1 Magpie + XGBoost + Optuna  (--sides both -> M1b)
+src/build_graphs.py         Phase 4.1      structure -> graph cache (charged AND discharged)
+src/cgcnn.py                               CGCNN encoder + regressor, pure PyTorch
+src/train_cgcnn.py          Phase 4.2-4.4  M2 training, overfit test
+src/summarize.py                           headline table + parity plots from all result CSVs
+src/make_mock_data.py                      fake data for the smoke test
+```
+
+---
+
+## 3. The rules this code enforces
+
+1. **Data is fetched once.** `fetch_data.py` refuses to overwrite `data/raw/`. Re-fetching can pull a newer MP version and silently break comparability.
+2. **Splits are frozen.** Written once, `chmod` read-only, and each stores a fingerprint of the data table. If the table changes, every training script stops with an error.
+3. **Every number carries its split.** Result rows log `model, split_scheme, seed, mae, rmse, r2, sizes, timestamp, git commit`.
+4. **Test is touched once.** Tuning (Optuna) and early stopping use val only. OOD val is drawn from non-Mn/Ni/Co electrodes, so nothing is tuned on the OOD chemistries.
+5. **Train size is matched** (1,500) across all three schemes, so error differences come from the protocol, not data volume.
+6. **Per-sample predictions are saved** (`results/predictions/`) for parity plots, error analysis and — in Phase 8 — ensembles.
+
+---
+
+## 4. Design decisions to state in the thesis
+
+**Composition-aware grouping = `pair_union`.** Average voltage depends on two structures. Electrodes are linked if they share a reduced formula on *either* side (charged or discharged); connected components are the groups. Grouping on the discharged formula alone lets a charged framework leak through a different electrode that shares it. The leakage report measures both (`frac_test_discharge_formula_in_train` vs `frac_test_either_side_formula_in_train`) — the gap between them is direct evidence for the paired-target leakage argument (Research Gap 2). Groups larger than half the test size are forced into the training pool, so a single giant component cannot become the whole test set; the count is logged in each split's `meta`.
+
+**OOD test set = every Mn/Ni/Co electrode** (not 250). Its size is whatever the data gives; report it.
+
+**M2 = CGCNN in pure PyTorch, not ALIGNN.** ALIGNN requires DGL, which is fragile to install, and Phase 5's Siamese model must apply one encoder to both structures — straightforward with in-repo code. CGCNN is the canonical crystal-graph baseline. ALIGNN can be added later as a second structural model.
+
+**Target:** Materials Project GGA/GGA+U `average_voltage` vs Li/Li⁺. Errors are agreement with DFT, not experiment.
+
+---
+
+## 5. Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| `fetch_data.py` field error | mp-api version renamed a field; it retries with all fields automatically |
+| Many structures unavailable | Deprecated MP ids; they're dropped and counted in the cleaning log |
+| Overfit test FAILs | Graph/target misalignment or batching bug — do not proceed |
+| M2 random-split MAE > 0.5 V | Too few epochs, lr too high, or target not standardised; check `results/histories/` |
+| "Split was built on a different data table" | Table changed after splits froze. Find out why before doing anything |
+| Composition split test size far from 250 | Large formula components; see `meta.largest_group` in the split JSON |
+
+**Interrupted training resumes.** `train_cgcnn.py` writes `results/checkpoints/M2_cgcnn/<split>_RESUME.pt` every 5 epochs. If Colab disconnects or the laptop sleeps, rerun the same command.
+
+## 6. Real dataset facts (MP database 2026.04.13, fetched 21 Sep 2026)
+
+| | |
+|---|---|
+| Raw Li insertion electrodes | 2,774 |
+| Dropped: voltage outside [0, 6] V | 102 |
+| Dropped: structure unavailable (deprecated ids) | 7 |
+| **Final N** | **2,665** |
+| Contain Mn/Ni/Co | 1,125 (42.2%) |
+| Split sizes (all schemes) | train 1,320 / val 220 (brief asked 1,500/250; impossible because only 1,540 non-Mn/Ni/Co electrodes exist) |
+| Random-split leakage | 35% single-side, 44% either-side formula overlap |
+
+`battery_id` is no longer served by the MP API; `clean_data.py` builds it as `<id_charge>__<id_discharge>`.

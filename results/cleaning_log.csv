@@ -1,0 +1,7 @@
+step,rows_remaining,rows_removed
+Raw Li insertion electrodes from MP,2774,0
+"Missing voltage, formula or material id",2774,0
+"Average voltage outside [0.0, 6.0] V",2672,102
+Charged or discharged structure unavailable,2665,7
+Charged and discharged are the same material,2665,0
+"Duplicate (charged, discharged) structure pair",2665,0

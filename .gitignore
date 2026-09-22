@@ -1,0 +1,9 @@
+data/
+.env
+__pycache__/
+*.pyc
+results/checkpoints/
+.ipynb_checkpoints/
+data_smoke/
+data_smoke/
+btp_data.zip

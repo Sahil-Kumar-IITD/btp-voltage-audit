@@ -1,0 +1,44 @@
+# ---- BTP default configuration. Every script reads this. ----
+paths:
+  raw_dir: data/raw
+  structures_dir: data/structures
+  table: data/li_electrodes.parquet
+  graphs_dir: data/graphs
+  features_dir: data/features
+  splits_dir: splits
+  results_dir: results
+
+data:
+  working_ion: Li
+  voltage_min: 0.0      # V; rows outside [min, max] are dropped
+  voltage_max: 6.0
+
+splits:
+  n_train: 1500         # professor's brief: 1500 / 250 / 250
+  n_val: 250
+  n_test: 250
+  seeds: [42, 43, 44, 45, 46]
+  # pair_union        : electrodes sharing ANY reduced formula (charged or discharged side) are grouped  <- default; handles paired leakage
+  # discharge_formula : group by reduced discharged formula only
+  # prototype         : group by anonymous discharged formula (very strict)
+  composition_group_key: pair_union
+  ood_elements: [Mn, Ni, Co]
+
+graph:
+  cutoff: 8.0           # Angstrom
+  max_neighbors: 12
+
+cgcnn:
+  atom_fea_len: 64
+  n_conv: 3
+  h_fea_len: 128
+  n_gaussians: 40
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0
+  epochs: 300
+  patience: 50          # early stopping on val MAE
+  loss: l1              # l1 | mse
+
+magpie_xgb:
+  n_trials: 100

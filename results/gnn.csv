@@ -1,0 +1,16 @@
+model,split_scheme,split_name,seed,mae,rmse,r2,n_train,n_val,n_test,timestamp,commit,notes
+M2_cgcnn,random,random_s42,42,0.44066,0.66918,0.68118,1320,220,250,2026-09-22T05:11:09,nogit,best_epoch=168;side=discharge
+M2_cgcnn,random,random_s43,43,0.4131,0.63963,0.67797,1320,220,250,2026-09-22T05:12:16,nogit,best_epoch=175;side=discharge
+M2_cgcnn,random,random_s44,44,0.45651,0.68565,0.65142,1320,220,250,2026-09-22T05:12:57,nogit,best_epoch=84;side=discharge
+M2_cgcnn,random,random_s45,45,0.39646,0.59699,0.70788,1320,220,250,2026-09-22T05:13:46,nogit,best_epoch=113;side=discharge
+M2_cgcnn,random,random_s46,46,0.38668,0.55048,0.7416,1320,220,250,2026-09-22T05:14:23,nogit,best_epoch=71;side=discharge
+M2_cgcnn,composition,composition_s42,42,0.45597,0.68485,0.65341,1320,221,250,2026-09-22T05:19:43,nogit,best_epoch=106;side=discharge
+M2_cgcnn,composition,composition_s43,43,0.40848,0.60046,0.67134,1320,220,251,2026-09-22T05:20:22,nogit,best_epoch=81;side=discharge
+M2_cgcnn,composition,composition_s44,44,0.47319,0.6721,0.60226,1320,221,250,2026-09-22T05:20:57,nogit,best_epoch=68;side=discharge
+M2_cgcnn,composition,composition_s45,45,0.4876,0.76379,0.52543,1320,222,250,2026-09-22T05:21:51,nogit,best_epoch=127;side=discharge
+M2_cgcnn,composition,composition_s46,46,0.56114,0.80375,0.52482,1320,221,251,2026-09-22T05:22:11,nogit,best_epoch=18;side=discharge
+M2_cgcnn,ood_mnnico,ood_mnnico_s42,42,0.70982,0.93593,-0.10605,1320,220,1125,2026-09-22T05:23:26,nogit,best_epoch=177;side=discharge
+M2_cgcnn,ood_mnnico,ood_mnnico_s43,43,0.62969,0.8418,0.10523,1320,220,1125,2026-09-22T05:24:25,nogit,best_epoch=148;side=discharge
+M2_cgcnn,ood_mnnico,ood_mnnico_s44,44,0.83686,1.06413,-0.42984,1320,220,1125,2026-09-22T05:25:15,nogit,best_epoch=118;side=discharge
+M2_cgcnn,ood_mnnico,ood_mnnico_s45,45,1.18878,1.47486,-1.74659,1320,220,1125,2026-09-22T05:26:13,nogit,best_epoch=148;side=discharge
+M2_cgcnn,ood_mnnico,ood_mnnico_s46,46,0.85232,1.07372,-0.45572,1320,220,1125,2026-09-22T05:26:46,nogit,best_epoch=61;side=discharge
