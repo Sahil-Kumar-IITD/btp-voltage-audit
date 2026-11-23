@@ -204,7 +204,8 @@ function draw() {
   const M = {l: 46, r: small ? 12 : 64, t: 14, b: 40};
   const {f, top, missed} = view;
   const qs = f.map(x => x.r.q).sort((a, b) => a - b);
-  const qmax = Math.max(200, Math.ceil((qs[Math.floor(qs.length * 0.98)] || 300) / 50) * 50);
+  const qhi = Math.max(qs[Math.floor(qs.length * 0.98)] || 300, ...top.map(x => x.r.q), ...missed.map(x => x.r.q));
+  const qmax = Math.max(200, Math.ceil(qhi / 50) * 50);
   const vmin = Math.min(+$("vmin").value, 2), vmax = Math.max(+$("vmax").value, 4.5);
   const v0 = Math.floor(Math.max(0, vmin - 0.3)), v1 = Math.ceil(vmax + 0.3);
   const X = q => M.l + (W - M.l - M.r) * Math.min(q, qmax) / qmax;
@@ -212,7 +213,7 @@ function draw() {
   let s = "";
   for (let v = v0; v <= v1; v++) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1b4470"/><text x="${M.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
   const step = small ? 100 : 50;
-  for (let q = 0; q <= qmax; q += step) s += `<text x="${X(q)}" y="${H - M.b + 18}" text-anchor="middle">${q}</text>`;
+  for (let q = 0; q <= qmax; q += (qmax > 600 ? 2 : 1) * step) s += `<text x="${X(q)}" y="${H - M.b + 18}" text-anchor="middle">${q}</text>`;
   s += `<text x="${W - M.r}" y="${H - 4}" text-anchor="end">capacity, mAh/g</text><text x="${M.l}" y="${M.t + 2}" dy="-2" text-anchor="start" transform="rotate(0)">V</text>`;
   for (let E = 200; E <= 1600; E += 200) {
     const pts = [];
@@ -220,7 +221,7 @@ function draw() {
     if (pts.length < 2) continue;
     s += `<polyline points="${pts.join(" ")}" fill="none" stroke="#3a6a96" stroke-dasharray="4 4"/>`;
     const last = pts[pts.length - 1].split(",");
-    if (!small) s += `<text x="${+last[0] + 6}" y="${+last[1] + 4}">${E}</text>`;
+    if (!small && +last[0] > W - M.r - 2) s += `<text x="${+last[0] + 6}" y="${+last[1] + 4}">${E}</text>`;
   }
   s += f.map(x => `<circle cx="${X(x.r.q).toFixed(1)}" cy="${Y(x.vp).toFixed(1)}" r="2.2" fill="#8fd3ff" fill-opacity=".45"/>`).join("");
   s += missed.map(x => `<circle cx="${X(x.r.q).toFixed(1)}" cy="${Y(x.r.v).toFixed(1)}" r="5" fill="none" stroke="#f4f8fc" stroke-width="1.6"/>`).join("");

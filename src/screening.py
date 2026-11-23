@@ -154,7 +154,17 @@ def write_report(cfg, out, models, info):
             rc = [topk_recall(score, e_true, k, co_free) for k in KS]
             L.append(f"| {m.upper()} | {how} | {np.mean(np.abs(e - e_true)):.0f} | {stats.spearmanr(e, e_true).statistic:.3f} | "
                      + " | ".join(f"{x:.2f}" for x in r) + " | " + " | ".join(f"{x:.2f}" for x in rc) + " |")
-    L += ["", f"Random-ranking baseline: recall@k ≈ k/N = {KS[1] / len(out):.3f} for k = {KS[1]}.", ""]
+    L += ["", f"Random-ranking baseline: recall@k ≈ k/N = {KS[1] / len(out):.3f} for k = {KS[1]}.",
+          "Capacity is exact, so much of the energy ranking is decided by capacity alone. The harder test is ranking by voltage:", "",
+          "| Model | Spearman ρ(V) | " + " | ".join(f"V recall@{k}" for k in KS) + " | " + " | ".join(f"Co-free V recall@{k}" for k in KS) + " |",
+          "|---|---|" + "---|" * (2 * len(KS))]
+    v_true = out["v_dft"].to_numpy()
+    for m in models:
+        v = out[f"v_{m}"].to_numpy()
+        L.append(f"| {m.upper()} | {stats.spearmanr(v, v_true).statistic:.3f} | "
+                 + " | ".join(f"{topk_recall(v, v_true, k):.2f}" for k in KS) + " | "
+                 + " | ".join(f"{topk_recall(v, v_true, k, co_free):.2f}" for k in KS) + " |")
+    L += [""]
 
     top = out.sort_values("e_dft", ascending=False).head(15)
     L += ["## DFT top-15 by energy density and where each model ranks them", "",

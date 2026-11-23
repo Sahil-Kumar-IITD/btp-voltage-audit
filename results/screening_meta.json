@@ -1,0 +1,23 @@
+{
+ "folds": 5,
+ "members": 5,
+ "m1_params": "median of tuned random-split params",
+ "s_m4d": [
+  10.337,
+  8.716,
+  7.937,
+  5.193,
+  5.985
+ ],
+ "s_m1": [
+  6.163,
+  4.972,
+  5.481,
+  5.746,
+  5.017
+ ],
+ "models": [
+  "m4d",
+  "m1"
+ ]
+}

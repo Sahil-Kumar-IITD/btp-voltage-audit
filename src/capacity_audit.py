@@ -176,7 +176,10 @@ def report(cfg, df):
     from scipy import stats
     rdir = cfg["paths"]["results_dir"]
     res = pd.read_csv(rdir / CSV).sort_values("timestamp").drop_duplicates(["model", "split_name"], keep="last")
-    models = [m for m in NAMES.values() if m in set(res.model)]
+    counts = res.groupby("model")["split_name"].nunique()
+    full = counts.max() if len(counts) else 0
+    models = [m for m in NAMES.values() if m in counts and counts[m] == full]
+    partial = [f"{m} ({counts[m]}/{full} splits)" for m in NAMES.values() if m in counts and counts[m] < full]
 
     def ms(x):
         x = np.asarray(x, float)
@@ -187,6 +190,8 @@ def report(cfg, df):
 
     L = ["# Phase 9.1 — gravimetric capacity under the same audit protocols", "",
          f"Target: MP `capacity_grav` ({UNIT}); same 15 frozen splits as voltage. Test metrics, mean ± s.d. over seeds.", ""]
+    if partial:
+        L += [f"Left out (incomplete): {', '.join(partial)}.", ""]
 
     # analytic agreement on every electrode
     qa, q = analytic_column(df), df.set_index("battery_id")[TARGET]
@@ -230,7 +235,7 @@ def report(cfg, df):
     L += ["", "## Degradation OOD / random (MAE ratio)", ""]
     for m in models:
         a, b = cell(m, "ood_mnnico"), cell(m, "random")
-        if len(a) and len(b):
+        if len(a) and len(b) and b.mean() > 1e-9:
             L.append(f"- {m}: {a.mean() / b.mean():.2f}×")
 
     L += ["", "## Paired t-tests (identical splits; ΔMAE = first − second)", "",
