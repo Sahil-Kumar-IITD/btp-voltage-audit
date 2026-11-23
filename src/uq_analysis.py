@@ -141,7 +141,7 @@ def main():
                 ("Mean σ after recalibration (V)", "mean_sigma", "≈ RMSE"), ("Recalibration factor s", "scale", "1"),
                 ("NLL", "nll", "lower"), ("Coverage of 68% interval", "cov68", "0.68"),
                 ("Coverage of 95% interval", "cov95", "0.95"), ("Miscalibration area", "mca", "0"),
-                ("Spearman ρ(|error|, σ)", "rho", "> 0"), ("MAE of most-confident 50% (V)", "mae_conf50", "lower")]
+                ("Spearman ρ(abs error, σ)", "rho", "> 0"), ("MAE of most-confident 50% (V)", "mae_conf50", "lower")]
         for lab, key, ideal in rows:
             L.append(f"| {lab} | " + " | ".join(ms([m[key] for m in res[s]]) for s in done) + f" | {ideal} |")
         if res["ood_mnnico"]:
