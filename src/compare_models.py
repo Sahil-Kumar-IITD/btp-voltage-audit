@@ -171,6 +171,8 @@ def main():
     L += verdict("M3_siamese_cgcnn", "M2_cgcnn", "5. RQ4 — does encoding both structures help? (M3 vs M2)")
     L += verdict("M2b_cgcnn_phys", "M2_cgcnn", "6. RQ3 mechanism — do physical atom features fix OOD? (M2b vs M2)")
     L += verdict("M3b_siamese_phys", "M3_siamese_cgcnn", "7. Both fixes together (M3b vs M3)")
+    L += verdict("M3b_siamese_phys", "M2b_cgcnn_phys",
+                 "8. Does pairing help once atoms have physical features? (M3b vs M2b)")
     L += ["_With n = 5 seeds a paired t-test has low power; report ΔMAE and wins alongside p._", ""]
 
     out = rdir / "model_comparison.md"
