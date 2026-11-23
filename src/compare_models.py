@@ -26,7 +26,7 @@ from common import ROOT, load_config, load_table  # noqa: E402
 SCHEMES = ["random", "composition", "ood_mnnico"]
 LABEL = {"random": "Random", "composition": "Composition-aware", "ood_mnnico": "OOD (Mn/Ni/Co)"}
 DEFAULT = ("M0_mean,M1_magpie_xgb,M2_cgcnn,M2b_cgcnn_phys,M3_siamese_cgcnn,M3b_siamese_phys,M3d_siamese_diff,"
-           "M5_mace_zeroshot,M4_mace_head,M4d_mace_delta")
+           "M5_mace_zeroshot,M4_mace_head,M4d_mace_delta,M3b_siamese_phys_ens5,M4d_mace_delta_ens5")
 # (model, reference): paired tests run for every pair whose models both have results
 PAIRS = [
     ("M3_siamese_cgcnn", "M2_cgcnn"), ("M3_siamese_cgcnn", "M1_magpie_xgb"),
@@ -38,6 +38,7 @@ PAIRS = [
     ("M4_mace_head", "M3b_siamese_phys"), ("M4_mace_head", "M1_magpie_xgb"),
     ("M4d_mace_delta", "M5_mace_zeroshot"), ("M4d_mace_delta", "M4_mace_head"),
     ("M4d_mace_delta", "M3b_siamese_phys"), ("M4d_mace_delta", "M1_magpie_xgb"),
+    ("M3b_siamese_phys_ens5", "M3b_siamese_phys"), ("M4d_mace_delta_ens5", "M4d_mace_delta"),
 ]
 
 

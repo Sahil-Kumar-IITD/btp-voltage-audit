@@ -195,3 +195,18 @@ Colab: `notebooks/colab_phase7_mace.ipynb`.
 M5/M4d errors on seen vs unseen electrodes against M1 and M3b (difference-in-differences, bootstrap
 95% CIs, random-split predictions only). Fallback: `--method dates` (MP API first-calculation date
 vs the 2022-09 MPtrj snapshot). Output: `results/mace_leakage_audit.md`. Colab: `notebooks/colab_phase7b_leakage.ipynb`.
+
+---
+
+## Phase 8 — uncertainty quantification (deep ensembles)
+
+| Step | Command | Output |
+|---|---|---|
+| 8.1 | `python src/train_ensemble.py --model m3b --members 5 --splits random` (then `ood_mnnico`) | `results/ensembles/M3b_siamese_phys/<split>/member<k>.csv` |
+| 8.1 | `python src/train_ensemble.py --model m4d --members 5 --splits all` | `results/ensembles/M4d_mace_delta/...` |
+| 8.2 | `python src/uq_analysis.py` | `results/uq_report.md`, `results/figures/uq_*.png`, rows `<model>_ens5` |
+
+Member k uses seed = split seed + 1000k; M3b member 0 is the Phase 6 checkpoint. σ = member spread,
+rescaled by one factor fitted on validation only. Metrics: NLL, 68/95% coverage, miscalibration area,
+Spearman ρ(|error|, σ), MAE of the most-confident 50%, OOD AUROC (Mn/Ni/Co test vs in-distribution val).
+Colab: `notebooks/colab_phase8_uq.ipynb`.
