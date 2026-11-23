@@ -183,7 +183,15 @@ Colab: `notebooks/colab_phase6_m2b.ipynb`.
 
 Zero-shot voltage: V = −[E(Li_x2 H) − E(Li_x1 H) − (x2 − x1)·mu_Li] / (x2 − x1), per host formula unit.
 Sanity check: LiCoO2/CoO2 relaxed with MACE-MP-0 medium gives 3.28 V (DFT GGA+U ≈ 4 V).
-Caveat: MACE-MP-0 was trained on MPtrj (Materials Project), so most of these structures were likely
+Caveat: MACE-MP-0 was trained on MPtrj (Materials Project 2022.9 release), so most of these structures were likely
 seen in pretraining; M4/M5 are not a clean out-of-distribution test.
 
 Colab: `notebooks/colab_phase7_mace.ipynb`.
+
+### Phase 7b — pretraining-leakage audit
+
+`python src/mace_leakage_audit.py` reads only the id column of the official MPtrj parquet
+(Materials Project S3), marks each structure as in / not in MACE-MP-0's training data, and compares
+M5/M4d errors on seen vs unseen electrodes against M1 and M3b (difference-in-differences, bootstrap
+95% CIs, random-split predictions only). Fallback: `--method dates` (MP API first-calculation date
+vs the 2022-09 MPtrj snapshot). Output: `results/mace_leakage_audit.md`. Colab: `notebooks/colab_phase7b_leakage.ipynb`.

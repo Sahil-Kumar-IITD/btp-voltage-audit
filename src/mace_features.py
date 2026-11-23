@@ -10,7 +10,7 @@ Single-point (default): energies on the DFT-relaxed Materials Project geometries
 --relax: relax atoms + cell with MACE first (FIRE, fmax 0.05 eV/A). Slower (~1-2 h); separate cache.
 
 IMPORTANT for the thesis: MACE-MP-0 was trained on MPtrj (Materials Project relaxation trajectories,
-MP v2021.2.8), which very likely contains most of these structures, including the Mn/Ni/Co ones.
+the Materials Project 2022.9 release), which very likely contains most of these structures, including the Mn/Ni/Co ones.
 M4/M5 results therefore are NOT a clean out-of-distribution test - report them as such.
 
 Output  data/features/mace_<model>_<sp|relax>.pt   (resumable: rerun the same command after a disconnect)
@@ -90,7 +90,7 @@ def main():
         cache["meta"].update({"model": f"MACE-MP-0 {args.model}", "dtype": "float64" if args.relax else args.dtype,
                               "relax": args.relax, "fmax": args.fmax if args.relax else None,
                               "mu_li": li_reference(calc),
-                              "note": "MACE-MP-0 trained on MPtrj (MP v2021.2.8); structures likely seen in pretraining"})
+                              "note": "MACE-MP-0 trained on MPtrj (Materials Project 2022.9); structures likely seen in pretraining"})
     print(f"[7.1] {cache['meta']['model']} on {dev} | {'relaxed' if args.relax else 'single-point'} | "
           f"mu_Li = {cache['meta']['mu_li']:.4f} eV/atom")
 
