@@ -132,7 +132,7 @@ src/make_mock_data.py                      fake data for the smoke test
 | 5.1 | `python src/train_siamese.py --overfit 50` | console | **Must print PASS** |
 | 5.2 | `python src/train_siamese.py --splits random_s42` | `results/gnn.csv` | ≈ 0.3–0.45 V (M2: 0.441 V) |
 | 5.3 | `python src/train_siamese.py --splits all` | 15 rows `M3_siamese_cgcnn` | Rerun the same command after a disconnect |
-| 5.4 | `python src/compare_models.py` | `results/phase5_comparison.md` | MAE, skill, paired t-tests, per-element OOD |
+| 5.4 | `python src/compare_models.py` | `results/model_comparison.md` | MAE, skill, paired t-tests, per-element OOD |
 | opt | `python src/train_siamese.py --splits all --combine diff` | rows `M3d_siamese_diff` | Ablation: difference-only head |
 
 Colab: `notebooks/colab_phase5.ipynb`.
@@ -151,3 +151,21 @@ src/check_db_version.py  diffs the pinned MP data against the live database; nev
 table fingerprint and break comparability with M0–M2. The live release (v2026.09.28, 19 Oct 2026) changes
 only GGA_GGA+U_R2SCAN mixed-hull thermo data; insertion electrodes are unchanged since v2025.09.25.
 `check_db_version.py` verifies this electrode by electrode.
+
+---
+
+## Phase 6 — M2b: physical atom features (RQ3 mechanism)
+
+M2/M3 start each atom from a learned vector (`nn.Embedding`). Under the OOD protocol Mn/Ni/Co never
+appear in training, so their vectors are never updated. M2b/M3b replace the embedding with the same
+22 Magpie elemental properties M1 uses, through one shared linear layer.
+
+| Step | Command | Output |
+|---|---|---|
+| 6.0 | `python src/embedding_audit.py` | `results/embedding_audit.md`: are unseen-element vectors still at random init? |
+| 6.1 | `python src/train_physical.py --model m2b --overfit 50` | must print PASS |
+| 6.2 | `python src/train_physical.py --model m2b --splits all` | rows `M2b_cgcnn_phys` |
+| 6.3 | `python src/train_physical.py --model m3b --splits all` | rows `M3b_siamese_phys` |
+| 6.4 | `python src/compare_models.py` | `results/model_comparison.md` |
+
+Colab: `notebooks/colab_phase6_m2b.ipynb`.

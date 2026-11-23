@@ -1,7 +1,7 @@
 """PHASE 5 analysis: does encoding both structures help? (RQ4)
 
 Reads results/baselines.csv + results/gnn.csv (latest row per model x split) and the
-per-sample predictions, then writes results/phase5_comparison.md with:
+per-sample predictions, then writes results/model_comparison.md with:
   1. Test MAE (V), mean +- s.d. over seeds, per protocol
   2. Skill relative to M0 = 1 - MAE_model / MAE_M0  (same definition as report Eq. 3.1)
   3. Paired t-tests on identical frozen splits (matched by seed): M3 vs M2, M3 vs M1
@@ -25,7 +25,15 @@ from common import ROOT, load_config, load_table  # noqa: E402
 
 SCHEMES = ["random", "composition", "ood_mnnico"]
 LABEL = {"random": "Random", "composition": "Composition-aware", "ood_mnnico": "OOD (Mn/Ni/Co)"}
-DEFAULT = "M0_mean,M1_magpie_xgb,M2_cgcnn,M3_siamese_cgcnn,M3d_siamese_diff"
+DEFAULT = "M0_mean,M1_magpie_xgb,M2_cgcnn,M2b_cgcnn_phys,M3_siamese_cgcnn,M3b_siamese_phys,M3d_siamese_diff"
+# (model, reference): paired tests run for every pair whose models both have results
+PAIRS = [
+    ("M3_siamese_cgcnn", "M2_cgcnn"), ("M3_siamese_cgcnn", "M1_magpie_xgb"),
+    ("M3_siamese_cgcnn", "M3d_siamese_diff"),
+    ("M2b_cgcnn_phys", "M2_cgcnn"), ("M2b_cgcnn_phys", "M1_magpie_xgb"),
+    ("M3b_siamese_phys", "M3_siamese_cgcnn"), ("M3b_siamese_phys", "M2b_cgcnn_phys"),
+    ("M3b_siamese_phys", "M1_magpie_xgb"),
+]
 
 
 def load_results(rdir: Path) -> pd.DataFrame:
@@ -80,11 +88,12 @@ def main():
     rdir = cfg["paths"]["results_dir"]
     res = load_results(rdir)
     models = [m for m in args.models.split(",") if m in set(res.model)]
-    if "M3_siamese_cgcnn" not in models:
-        sys.exit("No M3_siamese_cgcnn rows in results/gnn.csv - run src/train_siamese.py first.")
+    if not any(m.startswith(("M2", "M3")) for m in models):
+        sys.exit("No GNN rows in results/gnn.csv - run a training script first.")
     df = load_table(cfg)
-    L = ["# Phase 5 — paired-structure model (RQ4)", "",
-         "M3 = Siamese CGCNN, one shared encoder on the charged AND discharged structure. "
+    L = ["# Model comparison — M0 to M3b", "",
+         "M2 = CGCNN (discharged structure); M3 = Siamese CGCNN (both structures); "
+         "b = physical (Magpie) atom features instead of a learned embedding. "
          "All models use identical frozen splits; mean ± s.d. over seeds.", ""]
 
     # 1. MAE
@@ -110,18 +119,20 @@ def main():
 
     # 3. Paired tests
     L += ["## 3. Paired t-tests on identical splits (two-sided)", "",
-          "ΔMAE = MAE(M3) − MAE(other); negative means M3 is better. Wins = seeds where M3 is lower.", "",
-          "| Comparison | Protocol | n | ΔMAE (V) | t | p | M3 wins |", "|---|---|---|---|---|---|---|"]
-    verdicts = {}
-    for other in [m for m in ("M2_cgcnn", "M1_magpie_xgb", "M3d_siamese_diff") if m in models]:
+          "ΔMAE = MAE(model) − MAE(reference); negative means the model is better. "
+          "Wins = seeds where the model is lower.", "",
+          "| Model | Reference | Protocol | n | ΔMAE (V) | t | p | Wins |", "|---|---|---|---|---|---|---|---|"]
+    tests = {}
+    for a, b in PAIRS:
+        if a not in models or b not in models:
+            continue
         for s in SCHEMES:
-            r = paired(res, "M3_siamese_cgcnn", other, s)
+            r = paired(res, a, b, s)
             if r is None:
                 continue
-            L.append(f"| M3 vs {other} | {LABEL[s]} | {r['n']} | {r['diff']:+.3f} | {r['t']:.2f} | "
+            tests[(a, b, s)] = r
+            L.append(f"| {a} | {b} | {LABEL[s]} | {r['n']} | {r['diff']:+.3f} | {r['t']:.2f} | "
                      f"{r['p']:.3g} | {r['wins']}/{r['n']} |")
-            if other == "M2_cgcnn":
-                verdicts[s] = r
     L.append("")
 
     # 4. Per-element OOD
@@ -142,19 +153,27 @@ def main():
                 for m in models if m != "M0_mean") + " |")
     L.append("")
 
-    # 5. RQ4 answer
-    L += ["## 5. RQ4 — does encoding both structures help?", ""]
-    for s, r in verdicts.items():
-        if r["p"] < 0.05:
-            word = "improves on" if r["diff"] < 0 else "is worse than"
-            L.append(f"- **{LABEL[s]}:** M3 {word} M2 by {abs(r['diff']):.3f} V "
-                     f"(paired t = {r['t']:.2f}, p = {r['p']:.3g}, {r['wins']}/{r['n']} seeds).")
-        else:
-            L.append(f"- **{LABEL[s]}:** no significant difference from M2 "
-                     f"(ΔMAE {r['diff']:+.3f} V, p = {r['p']:.2f}, {r['wins']}/{r['n']} seeds).")
-    L += ["", "_With n = 5 seeds a paired t-test has low power; report ΔMAE and wins alongside p._", ""]
+    # 5. Verdicts
+    def verdict(a, b, label):
+        out = [f"## {label}", ""]
+        for s in SCHEMES:
+            r = tests.get((a, b, s))
+            if r is None:
+                continue
+            if r["p"] < 0.05:
+                word = "improves on" if r["diff"] < 0 else "is worse than"
+                out.append(f"- **{LABEL[s]}:** {a} {word} {b} by {abs(r['diff']):.3f} V "
+                           f"(paired t = {r['t']:.2f}, p = {r['p']:.3g}, {r['wins']}/{r['n']} seeds).")
+            else:
+                out.append(f"- **{LABEL[s]}:** no significant difference from {b} "
+                           f"(ΔMAE {r['diff']:+.3f} V, p = {r['p']:.2f}, {r['wins']}/{r['n']} seeds).")
+        return out + [""] if len(out) > 2 else []
+    L += verdict("M3_siamese_cgcnn", "M2_cgcnn", "5. RQ4 — does encoding both structures help? (M3 vs M2)")
+    L += verdict("M2b_cgcnn_phys", "M2_cgcnn", "6. RQ3 mechanism — do physical atom features fix OOD? (M2b vs M2)")
+    L += verdict("M3b_siamese_phys", "M3_siamese_cgcnn", "7. Both fixes together (M3b vs M3)")
+    L += ["_With n = 5 seeds a paired t-test has low power; report ΔMAE and wins alongside p._", ""]
 
-    out = rdir / "phase5_comparison.md"
+    out = rdir / "model_comparison.md"
     out.write_text("\n".join(L) + "\n")
     print("\n".join(L))
     print(f"Saved -> {out.relative_to(ROOT)}")
