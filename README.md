@@ -169,3 +169,21 @@ appear in training, so their vectors are never updated. M2b/M3b replace the embe
 | 6.4 | `python src/compare_models.py` | `results/model_comparison.md` |
 
 Colab: `notebooks/colab_phase6_m2b.ipynb`.
+
+---
+
+## Phase 7 — MACE-MP-0 foundation model (RQ5)
+
+| Step | Command | Output |
+|---|---|---|
+| 7.1 | `python src/mace_features.py` | `data/features/mace_medium_sp.pt`: energies, pooled descriptors, mu_Li (resumable) |
+| 7.2 | `python src/mace_zeroshot.py` | M5: zero-shot voltage, `results/mace_zeroshot.md` |
+| 7.3 | `python src/train_mace_head.py --splits all` | M4: frozen descriptors + head |
+| 7.4 | `python src/train_mace_head.py --splits all --delta` | M4d: learns V_DFT − V_MACE |
+
+Zero-shot voltage: V = −[E(Li_x2 H) − E(Li_x1 H) − (x2 − x1)·mu_Li] / (x2 − x1), per host formula unit.
+Sanity check: LiCoO2/CoO2 relaxed with MACE-MP-0 medium gives 3.28 V (DFT GGA+U ≈ 4 V).
+Caveat: MACE-MP-0 was trained on MPtrj (Materials Project), so most of these structures were likely
+seen in pretraining; M4/M5 are not a clean out-of-distribution test.
+
+Colab: `notebooks/colab_phase7_mace.ipynb`.

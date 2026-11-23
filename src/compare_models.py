@@ -25,7 +25,8 @@ from common import ROOT, load_config, load_table  # noqa: E402
 
 SCHEMES = ["random", "composition", "ood_mnnico"]
 LABEL = {"random": "Random", "composition": "Composition-aware", "ood_mnnico": "OOD (Mn/Ni/Co)"}
-DEFAULT = "M0_mean,M1_magpie_xgb,M2_cgcnn,M2b_cgcnn_phys,M3_siamese_cgcnn,M3b_siamese_phys,M3d_siamese_diff"
+DEFAULT = ("M0_mean,M1_magpie_xgb,M2_cgcnn,M2b_cgcnn_phys,M3_siamese_cgcnn,M3b_siamese_phys,M3d_siamese_diff,"
+           "M5_mace_zeroshot,M4_mace_head,M4d_mace_delta")
 # (model, reference): paired tests run for every pair whose models both have results
 PAIRS = [
     ("M3_siamese_cgcnn", "M2_cgcnn"), ("M3_siamese_cgcnn", "M1_magpie_xgb"),
@@ -33,6 +34,10 @@ PAIRS = [
     ("M2b_cgcnn_phys", "M2_cgcnn"), ("M2b_cgcnn_phys", "M1_magpie_xgb"),
     ("M3b_siamese_phys", "M3_siamese_cgcnn"), ("M3b_siamese_phys", "M2b_cgcnn_phys"),
     ("M3b_siamese_phys", "M1_magpie_xgb"),
+    ("M5_mace_zeroshot", "M1_magpie_xgb"), ("M5_mace_zeroshot", "M3b_siamese_phys"),
+    ("M4_mace_head", "M3b_siamese_phys"), ("M4_mace_head", "M1_magpie_xgb"),
+    ("M4d_mace_delta", "M5_mace_zeroshot"), ("M4d_mace_delta", "M4_mace_head"),
+    ("M4d_mace_delta", "M3b_siamese_phys"), ("M4d_mace_delta", "M1_magpie_xgb"),
 ]
 
 
@@ -173,6 +178,12 @@ def main():
     L += verdict("M3b_siamese_phys", "M3_siamese_cgcnn", "7. Both fixes together (M3b vs M3)")
     L += verdict("M3b_siamese_phys", "M2b_cgcnn_phys",
                  "8. Does pairing help once atoms have physical features? (M3b vs M2b)")
+    L += verdict("M4_mace_head", "M3b_siamese_phys", "9. RQ5 — frozen MACE features vs best GNN (M4 vs M3b)")
+    L += verdict("M4d_mace_delta", "M5_mace_zeroshot", "10. RQ5 — does a learned correction improve zero-shot MACE? (M4d vs M5)")
+    L += verdict("M4d_mace_delta", "M1_magpie_xgb", "11. RQ5 — best MACE model vs composition baseline (M4d vs M1)")
+    if any(m.startswith(("M4", "M5")) for m in models):
+        L += ["_Caveat: MACE-MP-0 was pretrained on MPtrj (Materials Project), which very likely contains these "
+              "structures, including the Mn/Ni/Co ones — M4/M5 OOD numbers are not a clean out-of-distribution test._", ""]
     L += ["_With n = 5 seeds a paired t-test has low power; report ΔMAE and wins alongside p._", ""]
 
     out = rdir / "model_comparison.md"
