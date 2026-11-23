@@ -15,6 +15,8 @@ M2 = CGCNN (discharged structure); M3 = Siamese CGCNN (both structures); b = phy
 | M5_mace_zeroshot | 0.212 ± 0.015 | 0.197 ± 0.024 | 0.178 ± 0.000 |
 | M4_mace_head | 0.244 ± 0.014 | 0.276 ± 0.035 | 0.327 ± 0.011 |
 | M4d_mace_delta | 0.168 ± 0.012 | 0.179 ± 0.026 | 0.174 ± 0.008 |
+| M3b_siamese_phys_ens5 | 0.342 ± 0.022 | — | 0.696 ± 0.018 |
+| M4d_mace_delta_ens5 | 0.160 ± 0.013 | 0.173 ± 0.028 | 0.170 ± 0.005 |
 
 ## 2. Skill relative to M0 (1 − MAE/MAE_M0)
 
@@ -28,6 +30,8 @@ M2 = CGCNN (discharged structure); M3 = Siamese CGCNN (both structures); b = phy
 | M5_mace_zeroshot | 76% | 77% | 79% |
 | M4_mace_head | 73% | 68% | 61% |
 | M4d_mace_delta | 81% | 80% | 79% |
+| M3b_siamese_phys_ens5 | 62% | — | 17% |
+| M4d_mace_delta_ens5 | 82% | 80% | 80% |
 
 ## 3. Paired t-tests on identical splits (two-sided)
 
@@ -80,22 +84,27 @@ M2 = CGCNN (discharged structure); M3 = Siamese CGCNN (both structures); b = phy
 | M4d_mace_delta | M1_magpie_xgb | Random | 5 | -0.281 | -22.89 | 2.16e-05 | 5/5 |
 | M4d_mace_delta | M1_magpie_xgb | Composition-aware | 5 | -0.328 | -17.24 | 6.64e-05 | 5/5 |
 | M4d_mace_delta | M1_magpie_xgb | OOD (Mn/Ni/Co) | 5 | -0.317 | -61.15 | 4.28e-07 | 5/5 |
+| M3b_siamese_phys_ens5 | M3b_siamese_phys | Random | 5 | -0.020 | -3.54 | 0.0241 | 5/5 |
+| M3b_siamese_phys_ens5 | M3b_siamese_phys | OOD (Mn/Ni/Co) | 5 | +0.005 | 0.30 | 0.78 | 2/5 |
+| M4d_mace_delta_ens5 | M4d_mace_delta | Random | 5 | -0.007 | -4.32 | 0.0125 | 5/5 |
+| M4d_mace_delta_ens5 | M4d_mace_delta | Composition-aware | 5 | -0.005 | -1.64 | 0.176 | 4/5 |
+| M4d_mace_delta_ens5 | M4d_mace_delta | OOD (Mn/Ni/Co) | 5 | -0.004 | -1.91 | 0.129 | 3/5 |
 
 ## 4. OOD test MAE by withheld element (V)
 
-| Element | Electrodes | M0_mean | M1_magpie_xgb | M2_cgcnn | M2b_cgcnn_phys | M3_siamese_cgcnn | M3b_siamese_phys | M5_mace_zeroshot | M4_mace_head | M4d_mace_delta |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Mn | 647 | 0.707 ± 0.004 | 0.482 ± 0.015 | 0.911 ± 0.287 | 0.878 ± 0.056 | 0.901 ± 0.213 | 0.774 ± 0.065 | 0.155 ± 0.000 | 0.340 ± 0.014 | 0.154 ± 0.012 |
-| Ni | 255 | 1.032 ± 0.006 | 0.544 ± 0.027 | 0.798 ± 0.138 | 0.892 ± 0.032 | 0.890 ± 0.248 | 0.694 ± 0.077 | 0.177 ± 0.000 | 0.320 ± 0.022 | 0.178 ± 0.008 |
-| Co | 355 | 0.850 ± 0.006 | 0.448 ± 0.024 | 0.770 ± 0.254 | 0.574 ± 0.034 | 0.730 ± 0.189 | 0.489 ± 0.019 | 0.223 ± 0.000 | 0.308 ± 0.007 | 0.217 ± 0.005 |
+| Element | Electrodes | M0_mean | M1_magpie_xgb | M2_cgcnn | M2b_cgcnn_phys | M3_siamese_cgcnn | M3b_siamese_phys | M5_mace_zeroshot | M4_mace_head | M4d_mace_delta | M3b_siamese_phys_ens5 | M4d_mace_delta_ens5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mn | 647 | 0.707 ± 0.004 | 0.482 ± 0.015 | 0.911 ± 0.287 | 0.878 ± 0.056 | 0.901 ± 0.213 | 0.774 ± 0.065 | 0.155 ± 0.000 | 0.340 ± 0.014 | 0.154 ± 0.012 | 0.779 ± 0.024 | 0.148 ± 0.008 |
+| Ni | 255 | 1.032 ± 0.006 | 0.544 ± 0.027 | 0.798 ± 0.138 | 0.892 ± 0.032 | 0.890 ± 0.248 | 0.694 ± 0.077 | 0.177 ± 0.000 | 0.320 ± 0.022 | 0.178 ± 0.008 | 0.701 ± 0.028 | 0.179 ± 0.002 |
+| Co | 355 | 0.850 ± 0.006 | 0.448 ± 0.024 | 0.770 ± 0.254 | 0.574 ± 0.034 | 0.730 ± 0.189 | 0.489 ± 0.019 | 0.223 ± 0.000 | 0.308 ± 0.007 | 0.217 ± 0.005 | 0.487 ± 0.008 | 0.213 ± 0.005 |
 
 Skill vs M0 per element:
 
-| Element | M1_magpie_xgb | M2_cgcnn | M2b_cgcnn_phys | M3_siamese_cgcnn | M3b_siamese_phys | M5_mace_zeroshot | M4_mace_head | M4d_mace_delta |
-|---|---|---|---|---|---|---|---|---|
-| Mn | +32% | -29% | -24% | -27% | -9% | +78% | +52% | +78% |
-| Ni | +47% | +23% | +14% | +14% | +33% | +83% | +69% | +83% |
-| Co | +47% | +9% | +32% | +14% | +42% | +74% | +64% | +75% |
+| Element | M1_magpie_xgb | M2_cgcnn | M2b_cgcnn_phys | M3_siamese_cgcnn | M3b_siamese_phys | M5_mace_zeroshot | M4_mace_head | M4d_mace_delta | M3b_siamese_phys_ens5 | M4d_mace_delta_ens5 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Mn | +32% | -29% | -24% | -27% | -9% | +78% | +52% | +78% | -10% | +79% |
+| Ni | +47% | +23% | +14% | +14% | +33% | +83% | +69% | +83% | +32% | +83% |
+| Co | +47% | +9% | +32% | +14% | +42% | +74% | +64% | +75% | +43% | +75% |
 
 ## 5. RQ4 — does encoding both structures help? (M3 vs M2)
 
