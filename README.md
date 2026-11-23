@@ -121,3 +121,33 @@ src/make_mock_data.py                      fake data for the smoke test
 | Random-split leakage | 35% single-side, 44% either-side formula overlap |
 
 `battery_id` is no longer served by the MP API; `clean_data.py` builds it as `<id_charge>__<id_discharge>`.
+
+---
+
+## Phase 5 — M3 Siamese CGCNN (RQ4: does encoding both structures help?)
+
+| Step | Command | Output | Check |
+|---|---|---|---|
+| 5.0 | `python src/check_db_version.py` | `results/db_version_check.json` | Verdict `IDENTICAL` → results hold on the latest MP release |
+| 5.1 | `python src/train_siamese.py --overfit 50` | console | **Must print PASS** |
+| 5.2 | `python src/train_siamese.py --splits random_s42` | `results/gnn.csv` | ≈ 0.3–0.45 V (M2: 0.441 V) |
+| 5.3 | `python src/train_siamese.py --splits all` | 15 rows `M3_siamese_cgcnn` | Rerun the same command after a disconnect |
+| 5.4 | `python src/compare_models.py` | `results/phase5_comparison.md` | MAE, skill, paired t-tests, per-element OOD |
+| opt | `python src/train_siamese.py --splits all --combine diff` | rows `M3d_siamese_diff` | Ablation: difference-only head |
+
+Colab: `notebooks/colab_phase5.ipynb`.
+
+```
+src/siamese.py           M3 model: ONE shared CGCNNEncoder (from cgcnn.py) on charged + discharged graphs,
+                         stacked into a single batch so both sides share BatchNorm statistics;
+                         head on [h_dis, h_chg, h_dis - h_chg]
+src/train_siamese.py     identical protocol to train_cgcnn.py (same splits, hyperparameters, optimiser,
+                         early stopping, resume-every-5-epochs); skips splits already logged
+src/compare_models.py    RQ4 tables + paired t-tests on identical splits
+src/check_db_version.py  diffs the pinned MP data against the live database; never touches data/raw
+```
+
+**Database policy.** All results stay on the pinned MP v2026.04.13 table. Re-fetching would change the
+table fingerprint and break comparability with M0–M2. The live release (v2026.09.28, 19 Oct 2026) changes
+only GGA_GGA+U_R2SCAN mixed-hull thermo data; insertion electrodes are unchanged since v2025.09.25.
+`check_db_version.py` verifies this electrode by electrode.
