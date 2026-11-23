@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-11-23T01:51:56",
+  "pinned_version": "2026.04.13",
+  "live_version": "2026.09.28",
+  "mp_api_version": "0.47.2",
+  "n_raw_pinned": 2774,
+  "n_live": 2774,
+  "n_used": 2665,
+  "new_in_live_total": 0,
+  "new_in_live_voltage_in_range": 0,
+  "all_raw": {
+    "n_compared": 2774,
+    "missing_in_live": 0,
+    "voltage_changed": 0,
+    "max_abs_voltage_change_V": 0.0,
+    "capacity_changed": 0,
+    "structure_ids_changed": 0
+  },
+  "used_electrodes": {
+    "n_compared": 2665,
+    "missing_in_live": 0,
+    "voltage_changed": 0,
+    "max_abs_voltage_change_V": 0.0,
+    "capacity_changed": 0,
+    "structure_ids_changed": 0
+  },
+  "used_electrodes_changed_ids": {},
+  "verdict": "IDENTICAL: all 2665 electrodes used in this project have the same voltage and structure ids in 2026.09.28 as in 2026.04.13. Results hold for the latest database; state both versions in the thesis."
+}
