@@ -93,7 +93,7 @@ def git_commit() -> str:
 
 
 def log_result(cfg: dict, csv_name: str, model: str, split: dict, m: dict,
-               notes: str = "") -> None:
+               notes: str = "", unit: str = "V") -> None:
     """Append one result row. Never retype numbers from a terminal into the thesis."""
     out = cfg["paths"]["results_dir"] / csv_name
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -119,7 +119,7 @@ def log_result(cfg: dict, csv_name: str, model: str, split: dict, m: dict,
             w.writeheader()
         w.writerow(row)
     print(f"  logged -> {out.relative_to(ROOT)}: {model} | {split['name']} | "
-          f"MAE {m['mae']:.4f} V | RMSE {m['rmse']:.4f} V | R2 {m['r2']:.3f}")
+          f"MAE {m['mae']:.4f} {unit} | RMSE {m['rmse']:.4f} {unit} | R2 {m['r2']:.3f}")
 
 
 def save_predictions(cfg: dict, model: str, split: dict, ids, y_true, y_pred,

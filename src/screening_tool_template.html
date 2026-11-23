@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Li cathode screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a screening bench for battery researchers, dense and exact
+   IDEA the cathode chart every battery paper prints: voltage against capacity, with energy-density contours
+   PICTURE that map, live: every candidate as a dot, the current top picks with 95% bars, missed DFT winners as rings
+   COLOUR deep sea ground in both themes, sky for the field, white ink, signal pink for the picks
+   TYPE Hanken Grotesk 300 for the title and big figures, Hanken Grotesk 400/500 for the rest
+   LAYOUT title strip with key figures; controls in one wrapping row; map full width; ranked table below. Phone: title, map, controls, table */
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071a2e;--panel:#0f2f52;--line:#24496f;--ink:#f4f8fc;--mute:#a9c3da;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7be0b0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--deep);border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+h1{font-weight:300;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi b{display:block;font-weight:300;font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;padding-top:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl label,.ctl .lab{font-size:14px;color:var(--mute)}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px}
+input[type=number]{width:6.5em}
+#q{width:11em}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:15px;min-height:44px;min-width:48px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#2a0612;font-weight:700}
+.chip:hover{border-color:var(--sky)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 15em;gap:20px;align-items:stretch}
+.fig{position:relative;min-height:440px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-direction:column;gap:14px;font-size:15px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.legend b{color:var(--ink);font-weight:500}
+.note{font-size:14px;color:var(--mute)}
+h2{font-weight:500;font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid #16395d;padding:8px 10px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.form{font-weight:500}
+.sub{display:block;color:var(--mute);font-size:13px}
+.bar{position:relative;height:14px;min-width:150px;background:#123a63;border-radius:3px}
+.bar>.f{position:absolute;left:0;top:0;bottom:0;background:var(--pink);border-radius:3px}
+.bar>.w{position:absolute;top:6px;height:2px;background:var(--ink)}
+.bar>.t{position:absolute;top:-3px;width:2px;height:20px;background:var(--sky)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}
+.empty{padding:28px 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{margin:0 0 8px;max-width:95ch}
+@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.mapgrid{grid-template-columns:minmax(0,1fr)}.legend{flex-direction:row;flex-wrap:wrap}}
+@media(max-width:600px){.fig{min-height:340px}table{font-size:13px}th,td{padding:6px 5px}.bar{min-width:90px}.kpi b{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1 id="title">Li cathode screen</h1>
+    <p class="lede" id="lede">Materials Project lithium electrodes ranked by predicted energy density. Every prediction is out of fold: no electrode is scored by a model that saw its composition group.</p>
+  </div>
+  <div class="kpis" aria-live="polite">
+    <div class="kpi"><b id="k-n">–</b><span>candidates in filter</span></div>
+    <div class="kpi"><b id="k-rec">–</b><span id="k-rec-l">of the DFT top picks found</span></div>
+    <div class="kpi"><b id="k-mae">–</b><span>voltage error (MAE)</span></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band wrap controls" aria-label="Filters">
+  <div class="ctl"><label for="model">Model</label>
+    <select id="model"></select></div>
+  <div class="ctl"><label for="rank">Rank by</label>
+    <select id="rank"><option value="mean">Predicted energy</option><option value="lcb">Lower 95% bound</option></select></div>
+  <div class="ctl"><label for="topn">Top</label>
+    <select id="topn"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></div>
+  <div class="ctl"><span class="lab">Exclude elements</span>
+    <div class="chips" id="chips"></div></div>
+  <div class="ctl"><label for="vmin">Voltage window (V)</label>
+    <div class="chips"><input id="vmin" type="number" step="0.1" value="2.5" aria-label="Minimum voltage"><input id="vmax" type="number" step="0.1" value="4.6" aria-label="Maximum voltage"></div></div>
+  <div class="ctl"><label for="qmin">Min capacity (mAh/g)</label>
+    <input id="qmin" type="number" step="10" value="100"></div>
+  <div class="ctl"><label for="stab">Discharged E above hull</label>
+    <select id="stab"><option value="99">Any</option><option value="0.1">≤ 0.10 eV/atom</option><option value="0.05" selected>≤ 0.05 eV/atom</option><option value="0">On the hull</option></select></div>
+  <div class="ctl"><label for="q">Formula contains</label>
+    <input id="q" type="search" placeholder="e.g. PO4, F, Fe"></div>
+  <div class="ctl"><button class="chip" id="reset" type="button">Reset</button></div>
+</section>
+
+<section class="band wrap" aria-label="Voltage–capacity map">
+  <div class="mapgrid">
+    <div class="fig"><svg id="map" role="img" aria-label="Voltage against capacity with energy-density contours"></svg></div>
+    <div class="legend">
+      <div><i style="background:var(--sky);opacity:.55"></i>Candidates in the filter, at predicted voltage</div>
+      <div><i style="background:var(--pink)"></i><b>Top picks</b> with 95% voltage bars</div>
+      <div><i style="border:2px solid var(--ink);background:transparent"></i>DFT top picks the model missed, at DFT voltage</div>
+      <div>Curves: energy density E = V × Q, Wh/kg</div>
+      <p class="note" id="mapnote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band wrap" aria-label="Ranking">
+  <h2 id="tabletitle">Top picks</h2>
+  <div class="scroll"><table>
+    <thead><tr><th class="n">#</th><th>Electrode (discharged → charged)</th><th class="n">V predicted</th><th class="n">V DFT</th><th class="n">Q mAh/g</th><th>E predicted ± 95%, DFT tick</th><th class="n">E DFT</th><th class="n">DFT rank</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const META = __META__;
+const EMBED = __DATA__;
+const NAMES = {m4d: "M4d · MACE-MP-0 + learned correction", m1: "M1 · composition only (Magpie + XGBoost)", dft: "DFT values only"};
+const CHIPS = ["Co", "Ni", "Mn", "V", "Cr", "Cu"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fmt = (x, n) => x == null || !isFinite(x) ? "–" : x.toFixed(n);
+const DEFAULTS = {model: META.models[0] || "dft", rank: "mean", topn: "25", vmin: "2.5", vmax: "4.6", qmin: "100", stab: "0.05", q: ""};
+let rows = [], excluded = new Set(["Co"]), view = null;
+
+$("model").innerHTML = [...META.models, "dft"].map(m => `<option value="${m}">${NAMES[m] || m}</option>`).join("");
+$("chips").innerHTML = CHIPS.map(e => `<button class="chip" type="button" data-el="${e}" aria-pressed="false">${e}</button>`).join("");
+
+function setChips() { for (const b of document.querySelectorAll("#chips .chip")) b.setAttribute("aria-pressed", excluded.has(b.dataset.el)); }
+
+function compute() {
+  const m = $("model").value, lcb = $("rank").value === "lcb", N = +$("topn").value;
+  const vmin = +$("vmin").value, vmax = +$("vmax").value, qmin = +$("qmin").value, stab = +$("stab").value;
+  const q = $("q").value.trim().toLowerCase();
+  const f = [];
+  for (const r of rows) {
+    const els = r.el.split("|");
+    if (els.some(e => excluded.has(e))) continue;
+    if (q && !(r.d + " " + r.c).toLowerCase().includes(q)) continue;
+    if (r.q == null || r.q < qmin) continue;
+    if (stab < 99 && (r.st == null || r.st > stab + 1e-9)) continue;
+    const vp = m === "dft" ? r.v : r[m][0], sv = m === "dft" ? 0 : r[m][1];
+    if (vp == null) continue;
+    if (vp < vmin || vp > vmax) continue;
+    const E = vp * r.q, sE = 1.96 * sv * r.q;
+    f.push({r, vp, sv, E, sE, score: lcb ? E - sE : E});
+  }
+  f.sort((a, b) => b.score - a.score);
+  const byDft = [...f].sort((a, b) => b.r.e - a.r.e);
+  byDft.forEach((x, i) => x.dftRank = i + 1);
+  const n = Math.min(N, f.length);
+  const top = f.slice(0, n), dftTop = new Set(byDft.slice(0, n).map(x => x.r.i));
+  const hits = top.filter(x => dftTop.has(x.r.i)).length;
+  const missed = byDft.slice(0, n).filter(x => !top.includes(x));
+  const err = f.reduce((s, x) => s + Math.abs(x.vp - x.r.v), 0) / Math.max(1, f.length);
+  view = {m, f, top, n, hits, missed, dftTop, err, lcb};
+}
+
+function render() {
+  compute();
+  const {m, f, top, n, hits, missed, dftTop, err} = view;
+  $("k-n").textContent = f.length.toLocaleString();
+  $("k-rec").textContent = n ? `${hits}/${n}` : "–";
+  $("k-rec-l").textContent = `of the DFT top ${n} found in the model's top ${n}`;
+  $("k-mae").textContent = m === "dft" ? "0 V" : `${fmt(err, 2)} V`;
+  $("tabletitle").textContent = n ? `Top ${n} of ${f.length.toLocaleString()} by ${view.lcb ? "lower 95% bound" : "predicted energy density"}` : "No candidates";
+  const emax = Math.max(1, ...top.map(x => x.E + x.sE), ...top.map(x => x.r.e));
+  $("rows").innerHTML = !n ? `<tr><td colspan="9" class="empty">No electrode passes these filters. Widen the voltage window or lower the minimum capacity.</td></tr>` :
+    top.map((x, i) => {
+      const r = x.r, lo = Math.max(0, x.E - x.sE), hi = x.E + x.sE;
+      const mp = id => `<a href="https://next-gen.materialsproject.org/materials/${esc(id)}">${esc(id)}</a>`;
+      return `<tr><td class="n">${i + 1}</td>
+        <td><span class="form">${esc(r.d)} → ${esc(r.c)}</span><span class="sub">${mp(r.a)} · ${mp(r.b)}${r.n > 1 ? ` · ${r.n} steps` : ""}</span></td>
+        <td class="n">${fmt(x.vp, 2)}${m === "dft" ? "" : ` ± ${fmt(1.96 * x.sv, 2)}`}</td>
+        <td class="n">${fmt(r.v, 2)}</td><td class="n">${fmt(r.q, 0)}</td>
+        <td><div class="bar" title="${fmt(lo, 0)}–${fmt(hi, 0)} Wh/kg"><div class="f" style="width:${100 * x.E / emax}%"></div>
+          ${m === "dft" ? "" : `<div class="w" style="left:${100 * lo / emax}%;width:${100 * (hi - lo) / emax}%"></div>`}
+          <div class="t" style="left:calc(${100 * r.e / emax}% - 1px)"></div></div></td>
+        <td class="n">${fmt(r.e, 0)}</td><td class="n">${x.dftRank}</td>
+        <td>${dftTop.has(r.i) ? `<span class="tag">DFT top ${n}</span>` : ""}</td></tr>`;
+    }).join("");
+  $("mapnote").textContent = n ? `${missed.length} of the DFT top ${n} fall outside the model's top ${n}.` : "";
+  draw();
+}
+
+const svg = $("map");
+function draw() {
+  if (!view) return;
+  const W = svg.clientWidth, H = svg.clientHeight, small = W < 520;
+  const M = {l: 46, r: small ? 12 : 64, t: 14, b: 40};
+  const {f, top, missed} = view;
+  const qs = f.map(x => x.r.q).sort((a, b) => a - b);
+  const qmax = Math.max(200, Math.ceil((qs[Math.floor(qs.length * 0.98)] || 300) / 50) * 50);
+  const vmin = Math.min(+$("vmin").value, 2), vmax = Math.max(+$("vmax").value, 4.5);
+  const v0 = Math.floor(Math.max(0, vmin - 0.3)), v1 = Math.ceil(vmax + 0.3);
+  const X = q => M.l + (W - M.l - M.r) * Math.min(q, qmax) / qmax;
+  const Y = v => M.t + (H - M.t - M.b) * (1 - (v - v0) / (v1 - v0));
+  let s = "";
+  for (let v = v0; v <= v1; v++) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1b4470"/><text x="${M.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  const step = small ? 100 : 50;
+  for (let q = 0; q <= qmax; q += step) s += `<text x="${X(q)}" y="${H - M.b + 18}" text-anchor="middle">${q}</text>`;
+  s += `<text x="${W - M.r}" y="${H - 4}" text-anchor="end">capacity, mAh/g</text><text x="${M.l}" y="${M.t + 2}" dy="-2" text-anchor="start" transform="rotate(0)">V</text>`;
+  for (let E = 200; E <= 1600; E += 200) {
+    const pts = [];
+    for (let i = 0; i <= 60; i++) { const q = E / v1 + (qmax - E / v1) * i / 60; const v = E / q; if (q > 0 && v >= v0 && v <= v1) pts.push(`${X(q).toFixed(1)},${Y(v).toFixed(1)}`); }
+    if (pts.length < 2) continue;
+    s += `<polyline points="${pts.join(" ")}" fill="none" stroke="#3a6a96" stroke-dasharray="4 4"/>`;
+    const last = pts[pts.length - 1].split(",");
+    if (!small) s += `<text x="${+last[0] + 6}" y="${+last[1] + 4}">${E}</text>`;
+  }
+  s += f.map(x => `<circle cx="${X(x.r.q).toFixed(1)}" cy="${Y(x.vp).toFixed(1)}" r="2.2" fill="#8fd3ff" fill-opacity=".45"/>`).join("");
+  s += missed.map(x => `<circle cx="${X(x.r.q).toFixed(1)}" cy="${Y(x.r.v).toFixed(1)}" r="5" fill="none" stroke="#f4f8fc" stroke-width="1.6"/>`).join("");
+  s += top.map(x => {
+    const cx = X(x.r.q).toFixed(1), e = 1.96 * x.sv;
+    return (e > 0 ? `<line x1="${cx}" x2="${cx}" y1="${Y(Math.min(v1, x.vp + e))}" y2="${Y(Math.max(v0, x.vp - e))}" stroke="#ff5c8a" stroke-opacity=".7" stroke-width="1.5"/>` : "") +
+      `<circle cx="${cx}" cy="${Y(x.vp).toFixed(1)}" r="4.5" fill="#ff5c8a" stroke="#0a2540" stroke-width="1.5"><title>${esc(x.r.d)}: ${fmt(x.vp, 2)} V, ${fmt(x.r.q, 0)} mAh/g</title></circle>`;
+  }).join("");
+  svg.innerHTML = s;
+}
+const ro = new ResizeObserver(draw);
+ro.observe(svg);
+
+function reset() {
+  for (const [k, v] of Object.entries(DEFAULTS)) $(k).value = v;
+  excluded = new Set(["Co"]);
+  setChips();
+  render();
+}
+for (const id of ["model", "rank", "topn", "vmin", "vmax", "qmin", "stab", "q"]) $(id).addEventListener("input", render);
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  excluded.has(b.dataset.el) ? excluded.delete(b.dataset.el) : excluded.add(b.dataset.el);
+  setChips();
+  render();
+});
+$("reset").addEventListener("click", reset);
+
+$("foot").innerHTML = `<p><b>How the numbers are made.</b> ${META.n.toLocaleString()} electrodes from Materials Project v2026.04.13. Voltages are predicted out of fold (${META.folds}-fold cross-validation over composition groups, ${META.members} models per ensemble); the 95% bars are the ensemble spread rescaled on held-out validation data. Capacity is exact arithmetic from the charged and discharged formulas, so the ranking error comes from voltage alone.</p>
+<p>Out-of-fold voltage MAE over all electrodes: ${META.models.map(m => `${m.toUpperCase()} ${META.mae[m]} V`).join(", ")}. M4d builds on MACE-MP-0, which was pretrained on these same Materials Project structures, so its accuracy here is optimistic for genuinely new materials; M1 uses composition only and has no such overlap. On chemistries withheld from training, ensemble error bars were found to be too narrow (BTP audit, Phase 8).</p>
+<p>Built ${META.date}. BTP voltage audit, IIT Delhi.</p>`;
+
+function start(data) { rows = data; reset(); }
+if (EMBED) start(EMBED);
+else fetch("data.json").then(r => r.json()).then(start).catch(() => { $("rows").innerHTML = `<tr><td colspan="9" class="empty">Could not load data.json.</td></tr>`; });
+}
+</script>
+</body>
+</html>

@@ -210,3 +210,20 @@ Member k uses seed = split seed + 1000k; M3b member 0 is the Phase 6 checkpoint.
 rescaled by one factor fitted on validation only. Metrics: NLL, 68/95% coverage, miscalibration area,
 Spearman ρ(|error|, σ), MAE of the most-confident 50%, OOD AUROC (Mn/Ni/Co test vs in-distribution val).
 Colab: `notebooks/colab_phase8_uq.ipynb`.
+
+---
+
+## Phase 9 — capacity audit and screening tool
+
+| Step | Command | Output |
+|---|---|---|
+| 9.1 | `python src/capacity_audit.py --model analytic\|m0\|m1\|m1b\|m2b\|m3b` | `results/capacity.csv`, `results/predictions/C_*/` |
+| 9.1 | `python src/capacity_audit.py --report` | `results/capacity_report.md`, `results/figures/capacity_skill.png` |
+| 9.2 | `python src/screening.py` | `results/screening_predictions.csv`, `results/screening_report.md` |
+| 9.3 | `python src/build_screening_tool.py [--split DIR]` | `results/screening_tool.html` (self-contained) or `DIR/index.html + data.json` |
+
+Capacity uses the same 15 frozen splits. `C_analytic` computes Q = F·Δx / M(lithiated formula unit) from the two
+formulas with no learning, which tests whether capacity is a learning problem at all once both end members are known.
+Screening predicts every electrode out of fold (5-fold CV over pair_union composition groups) with M4d and M1
+ensembles, rescales σ on an inner validation set, and ranks by E = V × Q. Recall@k against the DFT ranking is reported
+for all electrodes and for Co-free ones. Colab: `notebooks/colab_phase9.ipynb`.
