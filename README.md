@@ -1,7 +1,31 @@
 # BTP — Leakage, OOD and Uncertainty Audit of Li-ion Cathode Voltage Prediction
 
 Sahil (2023ES10108), Energy Science & Engineering, IIT Delhi.
-Code for **Phase 0 → Phase 4**: data, frozen splits, baselines (M0, M1), first GNN (M2 CGCNN).
+Code and results for **Phase 0 → Phase 9**: data, frozen splits, baselines, graph networks, the MACE-MP-0 foundation model, uncertainty, and screening.
+
+---
+
+## Results
+
+2,665 lithium cathodes from the Materials Project. Voltage error is the test MAE in volts against DFT, mean ± s.d. over 5 seeds.
+
+| Model | Random split | Composition-aware split | Unseen Mn/Ni/Co |
+|---|---|---|---|
+| M0 mean of the training set | 0.892 ± 0.039 | 0.871 ± 0.044 | 0.837 ± 0.005 |
+| M1 XGBoost on composition | 0.449 ± 0.028 | 0.506 ± 0.049 | **0.491 ± 0.013** |
+| M2 CGCNN | 0.419 ± 0.029 | 0.477 ± 0.056 | 0.843 ± 0.214 |
+| M3b Siamese CGCNN, physical atom features | **0.362 ± 0.026** | **0.401 ± 0.039** | 0.691 ± 0.046 |
+| M4d MACE-MP-0 with learned correction* | 0.168 ± 0.012 | 0.179 ± 0.026 | 0.174 ± 0.008 |
+
+Bold marks the best model without pretraining. *MACE-MP-0 was pretrained on these same structures, so its row is not a clean test ([audit](results/mace_leakage_audit.md)).
+
+- **Unseen chemistry is the hard case.** The best graph network beats XGBoost on random and composition-aware splits, but loses to it on Mn/Ni/Co cathodes it never saw in training.
+- **Capacity needs no learning.** Once both formulas are known, simple arithmetic reproduces it exactly ([report](results/capacity_report.md)).
+- **Screening.** Ranked by energy density, XGBoost recovers 43 of the true top 50 cathodes. Exact capacity does much of that work: ranked by voltage alone it recovers 19 ([report](results/screening_report.md)).
+
+More: [model comparison](results/model_comparison.md) · [uncertainty](results/uq_report.md) · [screening tool](results/screening_tool.html) (download and open in a browser)
+
+![Predicted against DFT voltage, Siamese CGCNN](results/figures/parity_M3b_siamese_phys.png)
 
 ---
 
